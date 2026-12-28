@@ -1,0 +1,8 @@
+# La app está en la subcarpeta vuelo-maracaibo: Netlify debe compilar desde ahí.
+[build]
+  base = "vuelo-maracaibo"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

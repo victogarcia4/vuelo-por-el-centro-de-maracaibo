@@ -1,0 +1,10 @@
+node_modules/
+dist/
+portable/
+.netlify/
+.env*
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+herramientas/data/
