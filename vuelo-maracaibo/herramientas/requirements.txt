@@ -1,0 +1,5 @@
+numpy
+scipy
+pillow
+shapely>=2.1
+pyarrow
