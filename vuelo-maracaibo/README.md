@@ -1,6 +1,6 @@
 # Vuelo sobre Maracaibo
 
-App web para volar en dron sobre el centro de Maracaibo, alrededor de la Basílica de Chiquinquirá. Hecha con Three.js y Vite.
+App web para volar en dron sobre el centro de Maracaibo, alrededor de la Basílica de Chiquinquirá, y recorrerla por dentro. Hecha con Three.js y Vite.
 
 ## Usar en local
 
@@ -40,12 +40,21 @@ En Netlify: **Add new project > Import an existing project**, y elige el reposit
 | Shift | Más velocidad |
 | 1 2 3 | Día, atardecer, noche |
 | O / T | Órbita / recorrido |
+| I | Entrar o salir de la Basílica |
 | R | Volver a la Basílica |
 | M / L | Música / nombres |
 | F / U | Pantalla completa / ocultar controles |
 | G | Efectos y calidad |
 
 También funciona con mando y pantalla táctil.
+
+## Interior de la Basílica
+
+- Entrar: botón **Visitar el interior** (inicio), **Entrar a la Basílica**, tecla I, o volar hasta la puerta principal.
+- Salir: botón **Salir a la plaza**, tecla I, o cruzar la puerta principal.
+- **Recorrido** hace la visita guiada: nave central, altar mayor, cúpula, capillas y coro. **Vuelo libre** permite moverse sin atravesar muros, columnas ni bancos.
+- Día, atardecer y noche cambian también la luz interior.
+- Todo se modela y se pinta por código. Las fotos se usaron solo como referencia. Las medidas son estimadas y las imágenes de santos, vitrales y murales son versiones simplificadas.
 
 ## Efectos visuales
 
@@ -70,6 +79,7 @@ La calidad automática baja o sube según los cuadros por segundo. Se puede fija
 ## Estructura
 
 - `src/`: código de la app. `basilica.js` contiene el modelo de la Basílica.
+- `src/interior.js` y `src/pintura.js`: modelo del interior y sus pinturas, vitrales y relieves.
 - `public/datos/ciudad.json`: edificios, calles, relieve, lago y puente.
 - `public/audio/gaita.mp3`: música en bucle. Si la cambias, ajusta `PERIODO` en `src/main.js`.
 - `public/miniatura.jpg`: imagen que se ve al compartir el enlace (1200×630). Sus etiquetas las añade `vite.config.js`.

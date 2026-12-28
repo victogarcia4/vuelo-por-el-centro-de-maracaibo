@@ -7,6 +7,7 @@ const HF = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.Lin
 const mat = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader, uniforms });
 const u = v => ({ value: v });
 export function crearPost(R, scene, cam, sun) {
+  let esc = scene; // escena en curso: la ciudad o el interior de la Basílica
   const q = new FullScreenQuad(), P = (m, rt) => { q.material = m; R.setRenderTarget(rt); q.render(R); };
   const depth = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType), main = new THREE.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: true, samples: 4, depthTexture: depth });
   const h1 = new THREE.WebGLRenderTarget(4, 4, HF), h2 = h1.clone(), v1 = h1.clone(), v2 = h1.clone(), ref = new THREE.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: true, samples: 0 });
@@ -48,13 +49,13 @@ export function crearPost(R, scene, cam, sun) {
   const refleja = (y, oculta) => { cam.updateMatrixWorld(); rm.extractRotation(cam.matrixWorld); pv.copy(cam.position); vw.set(pv.x, 2 * y - pv.y, pv.z); tg.set(0, 0, -1).applyMatrix4(rm).add(pv); tg.y = 2 * y - tg.y; rc.position.copy(vw); rc.up.set(0, 1, 0).applyMatrix4(rm); rc.up.y *= -1; rc.lookAt(tg); rc.near = cam.near; rc.far = cam.far; rc.updateMatrixWorld(); rc.projectionMatrix.copy(cam.projectionMatrix);
     G.uRefM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
     plano.setFromNormalAndCoplanarPoint(N, pv.set(0, y, 0)).applyMatrix4(rc.matrixWorldInverse); cp.set(plano.normal.x, plano.normal.y, plano.normal.z, plano.constant); const m = rc.projectionMatrix.elements; Q.set((Math.sign(cp.x) + m[8]) / m[0], (Math.sign(cp.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]); cp.multiplyScalar(2 / cp.dot(Q)); m[2] = cp.x; m[6] = cp.y; m[10] = cp.z + 1 - .003; m[14] = cp.w; rc.projectionMatrixInverse.copy(rc.projectionMatrix).invert();
-    const vis = oculta.map(o => o.visible); oculta.forEach(o => o.visible = false); const sk = scene.userData.cielo; sk.position.copy(rc.position); R.setRenderTarget(ref); R.clear(); R.render(scene, rc); sk.position.copy(cam.position); oculta.forEach((o, i) => o.visible = vis[i]); };
-  const X = { fin: fin.uniforms, bloomUm: bajar.uniforms.um, main, on: { ao: 1, vol: 1, bloom: 1, refl: 1, grade: 1 }, refW: 1024, bloomK: .1,
+    const vis = oculta.map(o => o.visible); oculta.forEach(o => o.visible = false); const sk = esc.userData.cielo; sk?.position.copy(rc.position); R.setRenderTarget(ref); R.clear(); R.render(esc, rc); sk?.position.copy(cam.position); oculta.forEach((o, i) => o.visible = vis[i]); };
+  const X = { escena(e) { esc = e; }, fin: fin.uniforms, bloomUm: bajar.uniforms.um, main, on: { ao: 1, vol: 1, bloom: 1, refl: 1, grade: 1 }, refW: 1024, bloomK: .1,
     size(w, h) { main.setSize(w, h); px.value.set(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); for (const t of [h1, h2, v1, v2]) t.setSize(a, b); hpx.value.set(1 / a, 1 / b); let x = a, y = b; down.forEach((t, i) => { t.setSize(x, y); up[i]?.setSize(x, y); x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); }); const k = Math.min(1, X.refW / w); ref.setSize(Math.round(w * k), Math.round(h * k)); },
     muestras(n) { if (main.samples != n) { main.samples = n; main.dispose(); } }, pasos(n) { vol.uniforms.pasos.value = n; },
     render(planoY, oculta) {
       R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; if (planoY !== null) refleja(planoY, oculta);
-      R.setRenderTarget(main); R.clear(); R.render(scene, cam); inv.value.copy(cam.projectionMatrixInverse); iv.value.copy(cam.matrixWorld);
+      R.setRenderTarget(main); R.clear(); R.render(esc, cam); inv.value.copy(cam.projectionMatrixInverse); iv.value.copy(cam.matrixWorld);
       if (sun.shadow.map) { G.uShT.value = sun.shadow.map.depthTexture; G.uShM.value.copy(sun.shadow.matrix); }
       const o = X.on; if (o.ao || o.vol) { ao.uniforms.esc.value = cam.projectionMatrix.elements[5] * .5; P(ao, h1); if (o.vol) P(vol, v1);
         const b = blur.uniforms; for (const k of [1, 0]) { if (k && !o.vol) continue; b.cual.value = k; const a = k ? v1 : h1, c = k ? v2 : h2; b.tA.value = h1.texture; b.tV.value = v1.texture; b.d.value.set(hpx.value.x, 0); P(blur, c); b.tV.value = v2.texture; if (!k) b.tA.value = h2.texture; b.d.value.set(0, hpx.value.y); P(blur, a); } }
