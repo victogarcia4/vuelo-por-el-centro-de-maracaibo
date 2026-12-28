@@ -72,6 +72,7 @@ La calidad automática baja o sube según los cuadros por segundo. Se puede fija
 - `src/`: código de la app. `basilica.js` contiene el modelo de la Basílica.
 - `public/datos/ciudad.json`: edificios, calles, relieve, lago y puente.
 - `public/audio/gaita.mp3`: música en bucle. Si la cambias, ajusta `PERIODO` en `src/main.js`.
+- `public/miniatura.jpg`: imagen que se ve al compartir el enlace (1200×630). Sus etiquetas las añade `vite.config.js`.
 - `herramientas/`: scripts para regenerar los datos. No hacen falta para compilar.
 
 ## Datos y límites
